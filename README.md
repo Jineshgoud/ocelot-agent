@@ -26,6 +26,58 @@ Most agent products are a chat box you rent from someone else: their model, thei
 
 Bring your own model, bring your own computer, or run the whole thing on a laptop with Postgres in Docker. Nothing about the product assumes you are someone else's tenant.
 
+## In five seconds
+
+- **A computer-use agent you own.** Your model keys, your sandbox, your database, your phone — the whole stack in one repo you can run.
+- **Four surfaces, one brain.** Web, desktop (Electron), phone (Expo) and chat (Slack · Telegram · WhatsApp · iMessage) all show the same thread.
+- **Consequential moves wait for you.** Anything that matters can route through an approval gate, with an effect-key system so a retried action can't be double-applied.
+
+## Evaluation
+
+- A 2,510-test web suite covers the app, plus Playwright end to end checks (24 of 24 passing).
+- Shown at the Anurag University college showcase on Nov 27, 2026. The evaluators asked for a follow-up the next morning.
+- The hosted demo is offline while the tunnel is reconfigured; the steps below run the full app locally.
+
+## Sixty seconds to running
+
+Needs Node `^24.15.0 || >=26.0.0` and pnpm `12.18.0` (via corepack), plus Postgres.
+
+```bash
+corepack enable
+pnpm install
+cp .env.example .env      # DATABASE_URL, BETTER_AUTH_SECRET (32+ chars), BETTER_AUTH_URL
+pnpm db:generate
+pnpm db:migrate
+pnpm dev                  # web + api + worker, together
+```
+
+`pnpm dev` runs `scripts/dev.mjs`, which starts the web client, API and worker in one go.
+
+## What this fork adds
+
+Ocelot started as a fork of [elie222/rakazo](https://github.com/elie222/rakazo). On top of the upstream platform, the fork changes how the product feels to use:
+
+- **Your configured model wins.** Model resolution prefers the connection you set up, instead of falling back silently to something else.
+- **Optimistic send.** Your message appears the moment you send it, instead of waiting for the round trip, so the chat never looks stuck.
+- **Thinking, out in the open.** A live thinking state with an elapsed timer, a steps panel that stays collapsed until you tap it, and the computer screen docked beside the chat — resizable with a drag handle, minimizable instead of lost.
+
+## Windows into the same brain
+
+| Surface | What it gives you |
+|---|---|
+| **Web** (`apps/web`) | The full workspace — threads, runs, approvals, files |
+| **Desktop** (`apps/desktop`) | Electron, auto-updating, native shell around the same app |
+| **Phone** (`apps/mobile`) | Expo client for iOS and Android |
+| **Chat** (`packages/adapters`) | Slack, Telegram, WhatsApp and iMessage, as first-class transport |
+
+## What makes it different
+
+**The computer is pluggable, not implied.** Agents need somewhere to run. Ocelot treats that as an interface: Boxd, Boat, E2B desktops, Aliyun ECS/AppStream, or a local Docker sandbox. Swap the provider, keep the agent. Nothing is welded to one vendor's VM.
+
+**Approval is architecture, not a checkbox.** Every consequential action can route through `action-approval`. There is an effect-key system so a retried action can't be double-applied, agent verification, and an explicit AI-consent layer with an audit trail. Content can be encrypted with your own KMS keys. Read [`docs/approvals.md`](docs/approvals.md) and [`docs/agent-verification.md`](docs/agent-verification.md). The thinking is documented, not buried.
+
+**It is actually operable.** Not "works on my machine". There are forty-odd operator docs covering production deploys, backups, observability, secret managers (Infisical), fleet management, restricted networks, and upgrading. That is the difference between a demo and something you can leave running on a Tuesday night.
+
 ## How it hangs together
 
 ```mermaid
@@ -101,54 +153,6 @@ flowchart LR
 
 The model thinks, acts through tools, and watches the computer screen it controls. You see the thinking and every step as it happens, and anything consequential waits for your approval first.
 
-## Evaluation
-
-- A 2,510-test web suite covers the app, plus Playwright end to end checks (24 of 24 passing).
-- Shown at the Anurag University college showcase on Nov 27, 2026. The evaluators asked for a follow-up the next morning.
-- The hosted demo is offline while the tunnel is reconfigured; the steps below run the full app locally.
-
-## What this fork adds
-
-Ocelot started as a fork of [elie222/rakazo](https://github.com/elie222/rakazo). On top of the upstream platform, the fork changes how the product feels to use:
-
-- **Your configured model wins.** Model resolution prefers the connection you set up, instead of falling back silently to something else.
-- **Optimistic send.** Your message appears the moment you send it, instead of waiting for the round trip, so the chat never looks stuck.
-- **Thinking, out in the open.** A live thinking state with an elapsed timer, a steps panel that stays collapsed until you tap it, and the computer screen docked beside the chat — resizable with a drag handle, minimizable instead of lost.
-
----
-
-## Windows into the same brain
-
-| Surface | What it gives you |
-|---|---|
-| **Web** (`apps/web`) | The full workspace — threads, runs, approvals, files |
-| **Desktop** (`apps/desktop`) | Electron, auto-updating, native shell around the same app |
-| **Phone** (`apps/mobile`) | Expo client for iOS and Android |
-| **Chat** (`packages/adapters`) | Slack, Telegram, WhatsApp and iMessage, as first-class transport |
-
-## What makes it different
-
-**The computer is pluggable, not implied.** Agents need somewhere to run. Ocelot treats that as an interface: Boxd, Boat, E2B desktops, Aliyun ECS/AppStream, or a local Docker sandbox. Swap the provider, keep the agent. Nothing is welded to one vendor's VM.
-
-**Approval is architecture, not a checkbox.** Every consequential action can route through `action-approval`. There is an effect-key system so a retried action can't be double-applied, agent verification, and an explicit AI-consent layer with an audit trail. Content can be encrypted with your own KMS keys. Read [`docs/approvals.md`](docs/approvals.md) and [`docs/agent-verification.md`](docs/agent-verification.md). The thinking is documented, not buried.
-
-**It is actually operable.** Not "works on my machine". There are forty-odd operator docs covering production deploys, backups, observability, secret managers (Infisical), fleet management, restricted networks, and upgrading. That is the difference between a demo and something you can leave running on a Tuesday night.
-
-## Sixty seconds to running
-
-Needs Node `^24.15.0 || >=26.0.0` and pnpm `12.18.0` (via corepack), plus Postgres.
-
-```bash
-corepack enable
-pnpm install
-cp .env.example .env      # DATABASE_URL, BETTER_AUTH_SECRET (32+ chars), BETTER_AUTH_URL
-pnpm db:generate
-pnpm db:migrate
-pnpm dev                  # web + api + worker, together
-```
-
-`pnpm dev` runs `scripts/dev.mjs`, which starts the web client, API and worker in one go.
-
 ## Bring your own everything
 
 | Layer | Options |
@@ -178,8 +182,6 @@ pnpm dev                  # web + api + worker, together
 ## Where to read next
 
 Start with [`docs/getting-started.md`](docs/getting-started.md), then [`docs/computer.md`](docs/computer.md) for the sandbox model and [`docs/self-host-production.md`](docs/self-host-production.md) when you're ready to make it permanent.
-
----
 
 ## Built on Rakazo
 
